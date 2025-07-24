@@ -147,39 +147,31 @@
     <div id="cart-items"></div>
     <div id="cart-total">Total: £0.00</div>
 
-  
 
-<div id="checkout-modal">
-  <h2>Checkout</h2>
+<div class="checkout-section">
+  <div class="form-row">
+    <label for="payment-method">Payment Method:</label>
+    <select id="payment-method">
+      <option value="card">Credit Card</option>
+      <option value="paypal">PayPal</option>
+    </select>
+ <div id="card-fields">
+  <div class="form-row">
+    <label for="expiry-date">Expiry Date:</label>
+    <input type="text" id="expiry-date" placeholder="MM/YY" />
+  </div>
 
-  <label for="payment-method">Payment Method:</label>
-  <select id="payment-method">
-    <option value="card">Credit Card</option>
-    <option value="paypal">PayPal</option>
-  </select>
-
-  <label for="payment-details">Card Number:</label>
-  <input type="text" id="payment-details" placeholder="Card Number" required />
-
-  <!-- Insert Expiry Date and CVV fields here -->
-  
-  <label for="expiry-date">Expiry Date (MM/YY):</label>
-  <input type="text" id="expiry-date" placeholder="MM/YY" maxlength="5" required />
-
-  <label for="cvv">CVV:</label>
-  <input type="password" id="cvv" placeholder="123" maxlength="3" required />
-
-  <button id="checkout-btn">Complete Purchase</button>
+  <div class="form-row">
+    <label for="cvv">CVV:</label>
+    <input type="password" id="cvv" placeholder="123" />
+  </div>
 </div>
 
+  </select>
 
-      </select>
-
-      <label for="payment-details">Payment Details:</label>
-      <input type="text" id="payment-details" placeholder="Card number or transaction ID">
+  <input type="text" id="payment-details" placeholder="Card number">
     </div>
-
-    <button id="checkout-btn">Checkout</button>
+  <button id="checkout-btn">Checkout</button>
   </div>
 </div>
 
@@ -215,215 +207,234 @@
       {id: 24, name: "Women's Denim Jacket", category: "clothing", price: 45, description: "Stylish and comfortable jacket.", image: "womens-denim-jacket.jpg", rating: 3}
 ];
 
+  let currentPage = 1;
+  const productsPerPage = 10;
+  let cart = JSON.parse(localStorage.getItem('cart') || '[]'); // Load from storage
 
-let currentPage = 1;
-const productsPerPage = 10;
-let cart = [];
-
-function renderStars(rating) {
-  const full = '★'.repeat(Math.floor(rating));
-  const half = rating % 1 >= 0.5 ? '⯪' : '';
-  const empty = '☆'.repeat(5 - Math.ceil(rating));
-  return full + half + empty;
-}
-
-function renderProducts() {
-  const category = document.getElementById('category').value;
-  const sort = document.getElementById('sort').value;
-  const search = document.getElementById('search').value.toLowerCase();
-
-  let filtered = products.filter(p => {
-    return (category === 'all' || p.category === category) &&
-           (p.name.toLowerCase().includes(search) || p.description.toLowerCase().includes(search));
-  });
-
-  switch (sort) {
-    case 'name-asc': filtered.sort((a,b) => a.name.localeCompare(b.name)); break;
-    case 'name-desc': filtered.sort((a,b) => b.name.localeCompare(a.name)); break;
-    case 'price-asc': filtered.sort((a,b) => a.price - b.price); break;
-    case 'price-desc': filtered.sort((a,b) => b.price - a.price); break;
-    case 'rating-desc': filtered.sort((a,b) => b.rating - a.rating); break;
+  function renderStars(rating) {
+    const full = '★'.repeat(Math.floor(rating));
+    const half = rating % 1 >= 0.5 ? '⯪' : '';
+    const empty = '☆'.repeat(5 - Math.ceil(rating));
+    return full + half + empty;
   }
 
-  const totalPages = Math.ceil(filtered.length / productsPerPage);
-  currentPage = Math.min(currentPage, totalPages);
-  const start = (currentPage - 1) * productsPerPage;
-  const paginated = filtered.slice(start, start + productsPerPage);
+  function renderProducts() {
+    const category = document.getElementById('category').value;
+    const sort = document.getElementById('sort').value;
+    const search = document.getElementById('search').value.toLowerCase();
 
-  const container = document.getElementById('product-list');
-  container.innerHTML = paginated.map(product => `
-    <div class="product">
-      <img src="Public/Images/${product.image}" alt="${product.name}"
-        onerror="this.onerror=null;this.src='https://via.placeholder.com/220x140?text=No+Image';" />
-      <h3>${product.name}</h3>
-      <p>${product.description}</p>
-      <div class="price-rating">
-        <span class="price">£${product.price.toFixed(2)}</span>
-        <span class="rating">${renderStars(product.rating)}</span>
-      </div>
-      <button onclick="addToCart(${product.id})">Add to Cart</button>
-    </div>
-  `).join('');
+    let filtered = products.filter(p =>
+      (category === 'all' || p.category === category) &&
+      (p.name.toLowerCase().includes(search) || p.description.toLowerCase().includes(search))
+    );
 
-  renderPagination(filtered.length);
-}
+    switch (sort) {
+      case 'name-asc': filtered.sort((a, b) => a.name.localeCompare(b.name)); break;
+      case 'name-desc': filtered.sort((a, b) => b.name.localeCompare(a.name)); break;
+      case 'price-asc': filtered.sort((a, b) => a.price - b.price); break;
+      case 'price-desc': filtered.sort((a, b) => b.price - a.price); break;
+      case 'rating-desc': filtered.sort((a, b) => b.rating - a.rating); break;
+    }
 
-function renderPagination(totalItems) {
-  const totalPages = Math.ceil(totalItems / productsPerPage);
-  const paginationNumbers = document.querySelector('.pagination-numbers');
-  const prevBtn = document.querySelector('.prev-btn');
-  const nextBtn = document.querySelector('.next-btn');
+    const totalPages = Math.ceil(filtered.length / productsPerPage);
+    currentPage = Math.min(currentPage, totalPages);
+    const start = (currentPage - 1) * productsPerPage;
+    const paginated = filtered.slice(start, start + productsPerPage);
 
-  paginationNumbers.innerHTML = '';
-
-  for (let i = 1; i <= totalPages; i++) {
-    const btn = document.createElement('button');
-    btn.textContent = i;
-    btn.classList.add('pagination-number');
-    if (i === currentPage) btn.classList.add('active');
-    btn.onclick = () => { currentPage = i; renderProducts(); };
-    paginationNumbers.appendChild(btn);
-  }
-
-  prevBtn.disabled = currentPage === 1;
-  nextBtn.disabled = currentPage === totalPages;
-  prevBtn.onclick = () => { if (currentPage > 1) { currentPage--; renderProducts(); } };
-  nextBtn.onclick = () => { if (currentPage < totalPages) { currentPage++; renderProducts(); } };
-}
-
-function addToCart(id) {
-  const product = products.find(p => p.id === id);
-  const item = cart.find(i => i.product.id === id);
-  if (item) item.quantity++;
-  else cart.push({ product, quantity: 1 });
-  updateCart();
-}
-
-function updateCart() {
-  const count = cart.reduce((sum, i) => sum + i.quantity, 0);
-  document.getElementById('cart-count').textContent = count;
-}
-
-function renderCart() {
-  const items = document.getElementById('cart-items');
-  items.innerHTML = '';
-  let total = 0;
-
-  cart.forEach(({product, quantity}, index) => {
-    total += product.price * quantity;
-    items.innerHTML += `
-      <div class="cart-item">
-        <span>${product.name}</span>
-        <div class="quantity-controls">
-          <button onclick="changeQty(${index}, -1)">-</button>
-          <span>${quantity}</span>
-          <button onclick="changeQty(${index}, 1)">+</button>
+    const container = document.getElementById('product-list');
+    container.innerHTML = paginated.map(product => `
+      <div class="product">
+        <img src="Public/Images/${product.image}" alt="${product.name}"
+          onerror="this.onerror=null;this.src='https://via.placeholder.com/220x140?text=No+Image';" />
+        <h3>${product.name}</h3>
+        <p>${product.description}</p>
+        <div class="price-rating">
+          <span class="price">£${product.price.toFixed(2)}</span>
+          <span class="rating">${renderStars(product.rating)}</span>
         </div>
-        <span>£${(product.price * quantity).toFixed(2)}</span>
-        <button class="remove-btn" onclick="removeFromCart(${index})">&times;</button>
-      </div>`;
-  });
+        <button onclick="addToCart(${product.id})">Add to Cart</button>
+      </div>
+    `).join('');
 
-  document.getElementById('cart-total').textContent = `Total: £${total.toFixed(2)}`;
-}
-
-function changeQty(index, delta) {
-  cart[index].quantity += delta;
-  if (cart[index].quantity <= 0) cart.splice(index, 1);
-  updateCart();
-  renderCart();
-}
-
-function removeFromCart(index) {
-  cart.splice(index, 1);
-  updateCart();
-  renderCart();
-}
-
-function generateReceipt(order) {
-  const win = window.open('', 'Receipt', 'width=600,height=800');
-  win.document.write(`
-    <html><head><title>Receipt</title></head><body style="font-family:Arial;padding:20px;">
-    <h2>🧾 Purchase Receipt</h2>
-    <p><strong>Date:</strong> ${order.date}</p><hr>
-    <table border="1" cellspacing="0" cellpadding="8" style="width:100%;border-collapse:collapse;">
-      <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
-      <tbody>
-        ${order.items.map(i => `<tr><td>${i.name}</td><td>${i.quantity}</td><td>£${i.price.toFixed(2)}</td><td>£${i.total}</td></tr>`).join('')}
-      </tbody>
-    </table>
-    <p><strong>Subtotal:</strong> £${order.subtotal}</p>
-    <p><strong>Tax (20%):</strong> £${order.tax}</p>
-    <p><strong>Total:</strong> <b>£${order.total}</b></p>
-    <p><strong>Payment:</strong> ${order.paymentMethod} - ${order.paymentDetails}</p>
-    <p>Thank you for your purchase!</p>
-    </body></html>
-  `);
-  win.document.close();
-  win.print();
-}
-
-document.getElementById('cart-btn').onclick = () => {
-  renderCart();
-  document.getElementById('cart-modal').style.display = 'flex';
-};
-
-document.getElementById('close-cart').onclick = () => {
-  document.getElementById('cart-modal').style.display = 'none';
-};
-
-document.getElementById('checkout-btn').onclick = () => {
-  const method = document.getElementById('payment-method').value;
-  const details = document.getElementById('payment-details').value.trim();
-
-  if (!details) {
-    alert("Please enter your payment details.");
-    return;
+    renderPagination(filtered.length);
   }
 
-  const subtotal = cart.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
-  const tax = subtotal * 0.2;
-  const total = subtotal + tax;
+  function renderPagination(totalItems) {
+    const totalPages = Math.ceil(totalItems / productsPerPage);
+    const paginationNumbers = document.querySelector('.pagination-numbers');
+    const prevBtn = document.querySelector('.prev-btn');
+    const nextBtn = document.querySelector('.next-btn');
 
-  const order = {
-    date: new Date().toLocaleString(),
-    items: cart.map(({ product, quantity }) => ({
-      name: product.name,
-      quantity,
-      price: product.price,
-      total: (product.price * quantity).toFixed(2)
-    })),
-    subtotal: subtotal.toFixed(2),
-    tax: tax.toFixed(2),
-    total: total.toFixed(2),
-    paymentMethod: method,
-    paymentDetails: details
+    paginationNumbers.innerHTML = '';
+
+    for (let i = 1; i <= totalPages; i++) {
+      const btn = document.createElement('button');
+      btn.textContent = i;
+      btn.classList.add('pagination-number');
+      if (i === currentPage) btn.classList.add('active');
+      btn.onclick = () => { currentPage = i; renderProducts(); };
+      paginationNumbers.appendChild(btn);
+    }
+
+    prevBtn.disabled = currentPage === 1;
+    nextBtn.disabled = currentPage === totalPages;
+    prevBtn.onclick = () => { if (currentPage > 1) { currentPage--; renderProducts(); } };
+    nextBtn.onclick = () => { if (currentPage < totalPages) { currentPage++; renderProducts(); } };
+  }
+
+  function addToCart(id) {
+    const product = products.find(p => p.id === id);
+    const item = cart.find(i => i.product.id === id);
+    if (item) item.quantity++;
+    else cart.push({ product, quantity: 1 });
+    saveCart();
+    updateCart();
+  }
+
+  function updateCart() {
+    const count = cart.reduce((sum, i) => sum + i.quantity, 0);
+    document.getElementById('cart-count').textContent = count;
+    saveCart();
+  }
+
+  function saveCart() {
+    localStorage.setItem('cart', JSON.stringify(cart));
+  }
+
+  function renderCart() {
+    const items = document.getElementById('cart-items');
+    items.innerHTML = '';
+    let total = 0;
+
+    cart.forEach(({ product, quantity }, index) => {
+      total += product.price * quantity;
+      items.innerHTML += `
+        <div class="cart-item">
+          <span>${product.name}</span>
+          <div class="quantity-controls">
+            <button onclick="changeQty(${index}, -1)">-</button>
+            <span>${quantity}</span>
+            <button onclick="changeQty(${index}, 1)">+</button>
+          </div>
+          <span>£${(product.price * quantity).toFixed(2)}</span>
+          <button class="remove-btn" onclick="removeFromCart(${index})">&times;</button>
+        </div>`;
+    });
+
+    document.getElementById('cart-total').textContent = `Total: £${total.toFixed(2)}`;
+  }
+
+  function changeQty(index, delta) {
+    cart[index].quantity += delta;
+    if (cart[index].quantity <= 0) cart.splice(index, 1);
+    saveCart();
+    updateCart();
+    renderCart();
+  }
+
+  function removeFromCart(index) {
+    cart.splice(index, 1);
+    saveCart();
+    updateCart();
+    renderCart();
+  }
+
+  function generateReceipt(order) {
+    const win = window.open('', 'Receipt', 'width=600,height=800');
+    win.document.write(`
+      <html><head><title>Receipt</title></head><body style="font-family:Arial;padding:20px;">
+      <h2>🧾 Purchase Receipt</h2>
+      <p><strong>Date:</strong> ${order.date}</p><hr>
+      <table border="1" cellspacing="0" cellpadding="8" style="width:100%;border-collapse:collapse;">
+        <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+        <tbody>
+          ${order.items.map(i => `<tr><td>${i.name}</td><td>${i.quantity}</td><td>£${i.price.toFixed(2)}</td><td>£${i.total}</td></tr>`).join('')}
+        </tbody>
+      </table>
+      <p><strong>Subtotal:</strong> £${order.subtotal}</p>
+      <p><strong>Tax (20%):</strong> £${order.tax}</p>
+      <p><strong>Total:</strong> <b>£${order.total}</b></p>
+      <p><strong>Payment:</strong> ${order.paymentMethod} - ${order.paymentDetails}</p>
+      <p>Thank you for your purchase!</p>
+      </body></html>
+    `);
+    win.document.close();
+    win.print();
+  }
+
+  document.getElementById('cart-btn').onclick = () => {
+    renderCart();
+    document.getElementById('cart-modal').style.display = 'flex';
   };
 
-  let history = JSON.parse(localStorage.getItem('orders') || '[]');
-  history.push(order);
-  localStorage.setItem('orders', JSON.stringify(history));
-
-  generateReceipt(order);
-  cart = [];
-  updateCart();
-  document.getElementById('cart-modal').style.display = 'none';
-};
-
-document.getElementById('cart-modal').addEventListener('click', e => {
-  if (e.target.id === 'cart-modal') {
+  document.getElementById('close-cart').onclick = () => {
     document.getElementById('cart-modal').style.display = 'none';
-  }
-});
+  };
 
-['category', 'sort', 'search'].forEach(id => {
-  document.getElementById(id).addEventListener('input', () => {
-    currentPage = 1;
-    renderProducts();
-  });
-});
+  document.getElementById('checkout-btn').onclick = () => {
+    if (cart.length === 0) {
+      alert("Your cart is empty!");
+      return;
+    }
 
-renderProducts();
+    const method = document.getElementById('payment-method').value;
+    const details = document.getElementById('payment-details').value.trim();
+    const expiry = document.getElementById('expiry-date').value.trim();
+    const cvv = document.getElementById('cvv').value.trim();
+
+    if (!details) {
+      alert("Please enter your payment details.");
+      return;
+    }
+
+    if (method === "card") {
+      if (!/^\d{12,19}$/.test(details)) {
+        alert("Invalid card number.");
+        return;
+      }
+      if (!expiry || !/^\d{2}\/\d{2}$/.test(expiry)) {
+        alert("Invalid expiry date format. Use MM/YY.");
+        return;
+      }
+      if (!/^\d{3,4}$/.test(cvv)) {
+        alert("Invalid CVV.");
+        return;
+      }
+    }
+
+    if (method === "paypal" && !/\S+@\S+\.\S+/.test(details)) {
+      alert("Invalid PayPal email.");
+      return;
+    }
+
+    const subtotal = cart.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
+    const tax = subtotal * 0.2;
+    const total = subtotal + tax;
+
+    const order = {
+      date: new Date().toLocaleString(),
+      items: cart.map(i => ({
+        name: i.product.name,
+        quantity: i.quantity,
+        price: i.product.price,
+        total: (i.product.price * i.quantity).toFixed(2)
+      })),
+      subtotal: subtotal.toFixed(2),
+      tax: tax.toFixed(2),
+      total: total.toFixed(2),
+      paymentMethod: method,
+      paymentDetails: details
+    };
+
+    generateReceipt(order);
+    cart = [];
+    saveCart();
+    updateCart();
+    document.getElementById('cart-modal').style.display = 'none';
+  };
+
+  renderProducts();
+  updateCart();
 </script>
 </body>
 </html>
