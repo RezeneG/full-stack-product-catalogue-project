@@ -1,0 +1,32 @@
+Frontend (client/ or frontend/)
+
+frontend/
+├── public/
+│   └── index.html      ← Contains <div id="root"></div>
+├── src/
+│   ├── components/
+│   │   ├── ProductList.js
+│   │   ├── ProductCard.js
+│   │   ├── Cart.js
+│   │   ├── CheckoutForm.js
+│   ├── pages/
+│   │   ├── Home.js
+│   │   ├── AddProduct.js
+│   │   └── ViewProducts.js
+│   ├── App.js
+│   ├── index.js
+│   └── api.js           ← Axios instance for backend requests
+├── package.json
+
+2.Backend(server/)
+
+server/
+├── models/
+│   └── Product.js       ← Mongoose schema
+├── routes/
+│   └── products.js      ← CRUD API routes
+├── controllers/
+│   └── productController.js
+├── server.js            ← Express app entry point
+├── .env
+├── package.json

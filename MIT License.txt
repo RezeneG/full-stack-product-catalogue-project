@@ -1,0 +1,82 @@
+
+---
+
+## 🎥 Demo Video Script (Under 15 Minutes)
+
+### 🔸 Total Duration: ~12–14 mins  
+You can screen-record while narrating this script.
+
+---
+
+### ✅ 1. **Introduction (1 minute)**
+
+> “Hi, this is my full-stack product catalogue project. It’s built using React for the frontend, Node.js + Express.js for the backend, and MongoDB for the database.”
+
+> “This app supports full CRUD operations and includes features like product reviews, stock status, and a responsive UI.”
+
+---
+
+### ✅ 2. **Project Structure (1 minute)**
+
+> “The project is split into a `frontend/` and `backend/` folder. The backend has routes and models for products, and the frontend has pages like Home, Add Item, and View Items.”
+
+> “I’m using React Router for navigation, and Mongoose to interact with the database.”
+
+---
+
+### ✅ 3. **Running the App (1 minute)**
+
+- Show `npm start` for backend (mention `.env`)
+- Show `npm start` for frontend
+
+> “The backend runs on port 5000, and the frontend on 3000. They communicate via REST API.”
+
+---
+
+### ✅ 4. **Using the App (5–6 minutes)**
+
+#### a. Home Page
+> “This is the home page. It has a welcome banner and navigation links.”
+
+#### b. Add Item
+- Go to `/add`
+- Add a sample product with image, price, stock
+
+> “Here I can add a new product. The form includes input validation.”
+
+#### c. View Items
+- Go to `/view`
+- Show list of products, stars, review form
+
+> “This is the product list. I can view details, see rating, and customer reviews.”
+
+#### d. Add Review
+- Submit a review for any product
+
+> “I’ll add a review, and you can see it saved instantly through the backend.”
+
+#### e. Edit + Delete
+- Edit a product
+- Delete a product
+
+> “I can also edit product details or delete a product. Everything is synced with the MongoDB backend.”
+
+---
+
+### ✅ 5. **Postman Testing (2 minutes)**
+
+> “Here I’ve tested all the endpoints in Postman: GET, POST, PUT, DELETE. All responses are JSON-formatted with correct status codes.”
+
+Show each endpoint briefly (or screenshots).
+
+---
+
+### ✅ 6. **Challenges & Future Improvements (2 minutes)**
+
+> “The biggest challenge was syncing frontend edits with the database cleanly using useState and useEffect. I solved it with controlled forms and dynamic state updates.”
+
+> “In the future, I’d add authentication for admin-only editing, image uploads, and maybe deploy the app using Vercel and Render.”
+
+---
+
+Would you like me to zip up a ready-to-submit `project-template` folder structure too?
